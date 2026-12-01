@@ -218,6 +218,19 @@ class TestStatusOnUpdate:
         resp = client.put("/api/todos/999", json={"status": "done"})
         assert resp.status_code == 404
 
+    @pytest.mark.parametrize("initial", ["todo", "in_progress"])
+    def test_completed_true_sets_status_done(self, client, initial):
+        todo = self._create(client, status=initial)
+        body = self._put(client, todo, completed=True).get_json()
+        assert body["status"] == "done"
+        assert body["completed"] is True
+
+    def test_completed_false_on_done_sets_status_todo(self, client):
+        todo = self._create(client, status="done")
+        body = self._put(client, todo, completed=False).get_json()
+        assert body["status"] == "todo"
+        assert body["completed"] is False
+
     def test_completed_false_on_in_progress_keeps_status(self, client):
         todo = self._create(client, status="in_progress")
         body = self._put(client, todo, completed=False).get_json()

@@ -129,7 +129,12 @@ def update_todo(todo_id):
             fields["status"] = data["status"]
             fields["completed"] = 1 if data["status"] == "done" else 0
         elif "completed" in data:
-            fields["completed"] = 1 if data["completed"] else 0
+            completed = bool(data["completed"])
+            fields["completed"] = 1 if completed else 0
+            if completed:
+                fields["status"] = "done"
+            elif existing["status"] == "done":
+                fields["status"] = "todo"
 
         if fields:
             set_clause = ", ".join(f"{k} = ?" for k in fields)
